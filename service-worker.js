@@ -1,12 +1,9 @@
-const CACHE_NAME = 'bharat-water-tech-shell-v1';
+const CACHE_NAME = 'bharat-water-tech-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './service-worker.js'
 ];
 
 self.addEventListener('install', event => {
@@ -33,8 +30,10 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+        }
         return response;
       }).catch(() => caches.match('./index.html'))
     );
