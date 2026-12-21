@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bharat-water-tech-shell-v7';
+const CACHE_NAME = 'bharat-water-tech-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',

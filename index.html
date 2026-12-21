@@ -259,11 +259,16 @@ function drawSums(){
 
 window.bharatSignatureImage = window.bharatSignatureImage || new Image();
 if(!window.bharatSignatureImage.src) {
-  window.bharatSignatureImage.onload = () => { if(window.__lastQuotationForSignature) renderCanvas(window.__lastQuotationForSignature); };
   window.bharatSignatureImage.src = './assets/bharat-signature.png';
 }
-function renderCanvas(q){
+async function renderCanvas(q){
   window.__lastQuotationForSignature = q;
+  if(!window.bharatSignatureImage.complete || !window.bharatSignatureImage.naturalWidth) {
+    await new Promise(resolve => {
+      window.bharatSignatureImage.addEventListener('load', resolve, {once:true});
+      window.bharatSignatureImage.addEventListener('error', resolve, {once:true});
+    });
+  }
   const c = calc(q), rows = c.rows.filter(r=>r.d||r.a);
   const n = Math.max(5, rows.length);
   const W = 1000, H = 980 + n*46;
