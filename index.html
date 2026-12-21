@@ -15,10 +15,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500&display=swap">
 <style>
-:root{--bg:#FFFBF6;--blush:#FAE8E3;--gold:#C9A46A;--ink:#4A3A3C;--rose:#A8646E;--mut:#8C7B7B;--line:#EFE0CB;--sh:0 6px 22px rgba(201,164,106,.16);color-scheme:light}
+:root{--bg:#FFFAF6;--blush:#F8E4E0;--gold:#C99A61;--ink:#3E2026;--rose:#8D2344;--mut:#80666A;--line:#E7C9B5;--sh:0 7px 24px rgba(141,35,68,.10);color-scheme:light}
 *,*:before,*:after{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:linear-gradient(180deg,#FCE6DE 0,#FFF6F0 240px,#FFFBF6 520px) fixed;color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(180deg,#F7E4E4 0,#FFF6F0 240px,#FFFAF6 520px) fixed;color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--rose);margin:0}
 h3{font-size:23px;margin-bottom:4px}
 header{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 16px;position:relative}
@@ -29,16 +29,16 @@ header i{font-family:"Cormorant Garamond",serif;color:var(--gold);font-size:16px
 main{flex:1;overflow:auto;padding:16px 14px 116px;max-width:640px;width:100%;margin:0 auto}
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;background:rgba(255,255,255,.95);border:1px solid var(--gold);border-radius:26px;padding:6px;box-shadow:0 10px 30px rgba(168,100,110,.18);max-width:616px;margin:0 auto}
 nav button{flex:1;border:0;background:none;color:var(--mut);font:500 11px Jost,sans-serif;padding:7px 2px;border-radius:20px}
-nav button.on{color:var(--rose);background:linear-gradient(#FBEAE4,#F8DED6);box-shadow:inset 0 0 0 1px rgba(201,164,106,.5)}
+nav button.on{color:var(--rose);background:linear-gradient(#F8E1E0,#F2D4D8);box-shadow:inset 0 0 0 1px rgba(201,164,106,.5)}
 .hero,.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:14px;box-shadow:var(--sh)}
-.hero{background:linear-gradient(135deg,#FBE3DA,#FFF8F1 70%);border-color:var(--gold)}
+.hero{background:linear-gradient(135deg,#F8E1E0,#FFF8F1 70%);border-color:var(--gold)}
 .stats{display:flex;gap:14px;border-top:1px solid rgba(201,164,106,.45);padding-top:10px;margin-top:10px}
 .stats b{display:block;font:700 30px/1 "Cormorant Garamond",serif;color:var(--rose)}
 label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#FFFDFA;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 .btn{border:1px solid var(--gold);background:#fff;color:var(--rose);border-radius:14px;padding:11px 14px;font:500 14px Jost,sans-serif;cursor:pointer}
-.btn.pri{background:linear-gradient(135deg,#EBC9B6,#D2A56F);color:#fff;border:0}
+.btn.pri{background:linear-gradient(135deg,#A83C59,#8D2344);color:#fff;border:0}
 .btn.del{color:#B4534F;border-color:#EBC9C4}
 .btn.sm{padding:7px 11px;font-size:13px;border-radius:11px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts .btn{flex:1}
@@ -202,7 +202,7 @@ function renderQuote(){
       </div>
     </div>
     <div class="box">
-      <div class="row"><div><label>Quotation No.</label><input value="${esc(cur.no)}" readonly></div><div><label>Date</label><input value="${esc(cur.date)}" readonly></div></div>
+      <div class="row"><div><label>Quotation No.</label><input id="q-no" value="${esc(cur.no)}" autocomplete="off" aria-label="Editable quotation number"></div><div><label>Date (DD/MM/YYYY)</label><input id="q-date" value="${esc(cur.date)}" inputmode="numeric" placeholder="DD/MM/YYYY" aria-label="Editable quotation date"></div></div>
       <label>Customer Name</label><input id="q-name" value="${esc(cur.name)}">
       <label>Mobile</label><input id="q-mob" value="${esc(cur.mobile)}">
       <label>Address</label><input id="q-addr" value="${esc(cur.addr)}">
@@ -223,17 +223,15 @@ function renderQuote(){
     <div class="acts">
       <button class="btn" id="b-prev">Preview</button>
       <button class="btn pri" id="b-share">Share PNG</button>
-      <button class="btn" id="b-pdf">Export PDF</button>
     </div>`;
   $('#q-dt').value = cur.dt;
-  [['name','#q-name'],['mobile','#q-mob'],['addr','#q-addr'],['dv','#q-dv'],['remarks','#q-rem']].forEach(([k,s])=>{
-    $(s).oninput = e => { cur[k]=e.target.value; saveDraft(); drawSums(); };
+  [['no','#q-no'],['date','#q-date'],['name','#q-name'],['mobile','#q-mob'],['addr','#q-addr'],['dv','#q-dv'],['remarks','#q-rem']].forEach(([k,s])=>{
+    $(s).oninput = e => { cur[k]=e.target.value; saveDraft(); if(k==='no'||k==='date') return; drawSums(); };
   });
   $('#q-dt').onchange = e => { cur.dt=e.target.value; saveDraft(); drawSums(); };
   $('#q-add').onclick = () => { cur.rows.push({d:'',q:1,r:''}); saveDraft(); drawRows(); };
   $('#b-prev').onclick = () => issueAndExport('preview');
   $('#b-share').onclick = () => issueAndExport('share');
-  $('#b-pdf').onclick = () => issueAndExport('pdf');
   drawRows();
 }
 function drawRows(){
@@ -266,23 +264,23 @@ async function renderCanvas(q){
   const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
   const x = cv.getContext('2d');
   const g = x.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#FCE6DE'); g.addColorStop(0.35,'#FFF8F2'); g.addColorStop(1,'#FFFDF9');
+  g.addColorStop(0,'#F7E4E4'); g.addColorStop(0.35,'#FFFAF6'); g.addColorStop(1,'#FFFDF9');
   x.fillStyle=g; x.fillRect(0,0,W,H);
   x.strokeStyle='#C9A46A'; x.lineWidth=3; x.strokeRect(20,20,W-40,H-40);
 
   const gl = Array.isArray(q.greetings)&&q.greetings.length ? q.greetings : getGreetings();
   x.textAlign='center';
   if(gl.length){x.fillStyle='#B58A4E';x.font='italic 600 22px "Cormorant Garamond",serif';x.fillText(gl.join('   ·   '),W/2,64);}
-  x.fillStyle='#A8646E';x.font='700 44px "Cormorant Garamond",serif';x.fillText('BHARAT WATER TECH',W/2,114);
-  x.fillStyle='#C9A46A';x.font='italic 600 24px "Cormorant Garamond",serif';x.fillText('Pure Water. Better Life.',W/2,148);
+  x.fillStyle='#8D2344';x.font='700 44px "Cormorant Garamond",serif';x.fillText('BHARAT WATER TECH',W/2,114);
+  x.fillStyle='#C99A61';x.font='italic 600 24px "Cormorant Garamond",serif';x.fillText('Pure Water. Better Life.',W/2,148);
   x.fillStyle='#FFFDF9';x.fillRect(60,180,W-120,130);x.strokeStyle='#C9A46A';x.lineWidth=1.5;x.strokeRect(60,180,W-120,130);
   x.textAlign='left';x.fillStyle='#4A3A3C';x.font='500 20px Jost,sans-serif';
   x.fillText('Customer: '+(q.name||'-'),84,220);x.fillText('Mobile: '+(q.mobile||'-'),84,256);x.fillText('Address: '+(q.addr||'-'),84,292);
   x.fillText('Quotation No: '+q.no,580,220);x.fillText('Date: '+q.date,580,256);x.fillText('Validity: 3 Days',580,292);
 
   const ty=345;
-  x.fillStyle='#F6D9CB';x.fillRect(60,ty,W-120,44);
-  x.fillStyle='#A8646E';x.font='700 20px Jost,sans-serif';
+  x.fillStyle='#F8DFDA';x.fillRect(60,ty,W-120,44);
+  x.fillStyle='#8D2344';x.font='700 20px Jost,sans-serif';
   x.fillText('Sr.',78,ty+29);x.fillText('Product Description',150,ty+29);x.fillText('Qty',610,ty+29);x.fillText('Rate (₹)',700,ty+29);x.fillText('Amount (₹)',835,ty+29);
   for(let i=0;i<n;i++){
     const y=ty+44+i*46, r=rows[i];
@@ -301,13 +299,13 @@ async function renderCanvas(q){
   x.textAlign='right';x.fillStyle='#4A3A3C';x.font='500 22px Jost,sans-serif';
   x.fillText('Sub Total: ₹'+money(c.sub),W-70,sy);
   x.fillText('Discount: − ₹'+money(c.disc),W-70,sy+34);
-  x.fillStyle='#A8646E';x.font='700 28px "Cormorant Garamond",serif';
+  x.fillStyle='#8D2344';x.font='700 28px "Cormorant Garamond",serif';
   x.fillText('Grand Total: ₹'+money(c.total),W-70,sy+72);
   x.textAlign='left';x.fillStyle='#4A3A3C';x.font='italic 500 20px "Cormorant Garamond",serif';
   x.fillText(words(c.total),60,sy+112);
 
   let wy = sy+155;
-  x.fillStyle='#A8646E';x.font='700 22px "Cormorant Garamond",serif';x.fillText('Terms & Conditions (Valid for 3 Days)',60,wy);
+  x.fillStyle='#8D2344';x.font='700 22px "Cormorant Garamond",serif';x.fillText('Terms & Conditions (Valid for 3 Days)',60,wy);
   wy+=30;x.fillStyle='#4A3A3C';x.font='400 17px Jost,sans-serif';
   TERMS.forEach((t,i)=>{
     const line=(i+1)+'. '+t;
@@ -320,8 +318,8 @@ async function renderCanvas(q){
   });
 
   const fy = H-115;
-  x.fillStyle='#FAE8E3';x.fillRect(60,fy,W-120,62);x.strokeStyle='#C9A46A';x.strokeRect(60,fy,W-120,62);
-  x.fillStyle='#A8646E';x.font='700 20px Jost,sans-serif';
+  x.fillStyle='#F8E4E0';x.fillRect(60,fy,W-120,62);x.strokeStyle='#C9A46A';x.strokeRect(60,fy,W-120,62);
+  x.fillStyle='#8D2344';x.font='700 20px Jost,sans-serif';
   x.fillText('Verification Code: '+(q.code||'PENDING'),80,fy+38);
   x.textAlign='right';x.fillStyle='#4A3A3C';x.font='500 18px Jost,sans-serif';
   x.fillText('9780402929 · Clean Water. Healthy Life.',W-80,fy+38);
@@ -351,28 +349,40 @@ function canvasToPdfBlob(cv){
   async function issueAndExport(mode, existing){
   const q = existing ? {...existing} : {...cur, rows:cur.rows.map(r=>({...r})), greetings:getGreetings()};
   if(!existing){
+    q.no=String(q.no||'').trim();
+    q.date=String(q.date||'').trim();
+    if(!q.no) return toast('Enter quotation number');
+    if(!/^\d{2}\/\d{2}\/\d{4}$/.test(q.date)) return toast('Date DD/MM/YYYY format mein likhein');
+    const [dd,mm,yyyy]=q.date.split('/').map(Number), dt=new Date(yyyy,mm-1,dd);
+    if(dt.getFullYear()!==yyyy||dt.getMonth()!==mm-1||dt.getDate()!==dd) return toast('Valid quotation date enter karein');
+    if(Q().some(x=>String(x.no).toLowerCase()===q.no.toLowerCase())) return toast('Quotation number already used');
     if(!q.name.trim()) return toast('Enter customer name');
     if(!calc(q).rows.some(r=>r.a>0)) return toast('Add at least one item');
-    q.code = await makeCode(q);
+    q.code=await makeCode(q);
   }
-  const cv = await renderCanvas(q);
+  const cv=await renderCanvas(q);
   if(mode==='preview'){
     modal(`<img src="${cv.toDataURL('image/png')}" alt="Preview"><p class="mut">Verification: ${esc(q.code)}</p><div class="acts"><button class="btn" onclick="closeM()">Close</button></div>`);
     return;
   }
-  const blob = mode==='pdf' ? canvasToPdfBlob(cv) : await new Promise(r=>cv.toBlob(r,'image/png'));
-  const file = new File([blob], q.no+(mode==='pdf'?'.pdf':'.png'), {type:blob.type});
-  const shareText = `Bharat Water Tech Quotation ${q.no} (Valid 3 days)\nVerification Code: ${q.code}`;
-  if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:q.no,text:shareText});}catch(e){if(e.name==='AbortError')return;}
+  const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
+  if(!blob) return toast('PNG image create nahi ho payi. Dobara try karein.');
+  const file=new File([blob],q.no+'.png',{type:'image/png'});
+  const shareText=`Bharat Water Tech Quotation ${q.no} (Valid 3 days)\nVerification Code: ${q.code}`;
+  let shared=false, nativeShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
+  if(nativeShare){
+    try{await navigator.share({files:[file],title:q.no,text:shareText});shared=true;}
+    catch(e){if(e&&e.name==='AbortError')return;return toast('Share nahi ho paya. Dobara try karein.');}
   }else{
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    shared=true;toast('PNG download ho gayi. Ab ise customer ko share kar dein.');
   }
-  if(!existing){
-    const list=Q();
-    if(!list.some(x=>x.no===q.no)){list.unshift(q);LS.s('bwt_quotes',list);LS.s('bwt_seq',seq()+1);}
-    cur=blank(); saveDraft(); renderQuote(); renderHist(); renderCust();
-    toast('Issued & saved · Code '+q.code);
+  if(!existing&&shared){
+    const list=Q();list.unshift(q);LS.s('bwt_quotes',list);
+    const numeric=parseInt(q.no.replace(/\D/g,''),10)||0;LS.s('bwt_seq',Math.max(seq()+1,numeric+1));
+    cur=blank();saveDraft();renderQuote();renderHist();renderCust();
+    if(nativeShare)toast('Quotation shared & saved · Code '+q.code);
   }
 }
 
@@ -461,14 +471,11 @@ function renderMore(){
       ${Object.entries(GREETINGS).map(([k,v])=>`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:auto" ${sel.includes(k)?'checked':''} onchange="toggleGreet('${k}',this.checked)"> ${v}</label>`).join('')}
     </div>
     <div class="box">
-      <h3>Backup & Accounts</h3>
+      <h3>Accounts</h3>
       <div class="acts">
-        <button class="btn" onclick="exportBackup()">Export JSON</button>
-        <button class="btn" onclick="$('#imp-f').click()">Restore JSON</button>
-        <button class="btn" onclick="addAccount()">Add Account</button>
+        <button class="btn" onclick="addAccount()">Add New Account</button>
         <button class="btn del" onclick="lockApp()">Lock</button>
       </div>
-      <input type="file" id="imp-f" accept=".json" hidden onchange="importBackup(this)">
     </div>`;
 }
 function calcKey(k){
