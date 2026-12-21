@@ -257,7 +257,13 @@ function drawSums(){
     <div class="mut">${words(c.total)}</div>`;
 }
 
-async function renderCanvas(q){
+async window.bharatSignatureImage = window.bharatSignatureImage || new Image();
+if(!window.bharatSignatureImage.src) {
+  window.bharatSignatureImage.onload = () => { if(window.__lastQuotationForSignature) renderCanvas(window.__lastQuotationForSignature); };
+  window.bharatSignatureImage.src = './assets/bharat-signature.png';
+}
+function renderCanvas(q){
+  window.__lastQuotationForSignature = q;
   const c = calc(q), rows = c.rows.filter(r=>r.d||r.a);
   const n = Math.max(5, rows.length);
   const W = 1000, H = 980 + n*46;
@@ -319,10 +325,9 @@ async function renderCanvas(q){
 
   const fy = H-115;
   // Real handwritten Bharat signature image (transparent PNG), slightly softened for a natural pen-ink look.
-  const signature = new Image();
-  signature.src = './assets/bharat-signature.png';
-  await signature.decode().catch(()=>{});
-  if(signature.naturalWidth) x.drawImage(signature,W-390,fy-112,310,99);
+  if(window.bharatSignatureImage && window.bharatSignatureImage.complete && window.bharatSignatureImage.naturalWidth) {
+    x.drawImage(window.bharatSignatureImage,W-390,fy-112,310,99);
+  }
   x.fillStyle='#F8E4E0';x.fillRect(60,fy,W-120,62);x.strokeStyle='#C9A46A';x.strokeRect(60,fy,W-120,62);
   x.fillStyle='#8D2344';x.font='700 20px Jost,sans-serif';
   x.fillText('Verification Code: '+(q.code||'PENDING'),80,fy+38);
