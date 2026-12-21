@@ -257,7 +257,7 @@ function drawSums(){
     <div class="mut">${words(c.total)}</div>`;
 }
 
-async window.bharatSignatureImage = window.bharatSignatureImage || new Image();
+window.bharatSignatureImage = window.bharatSignatureImage || new Image();
 if(!window.bharatSignatureImage.src) {
   window.bharatSignatureImage.onload = () => { if(window.__lastQuotationForSignature) renderCanvas(window.__lastQuotationForSignature); };
   window.bharatSignatureImage.src = './assets/bharat-signature.png';
