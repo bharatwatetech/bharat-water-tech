@@ -1,9 +1,10 @@
-const CACHE_NAME = 'bharat-water-tech-shell-v5';
+const CACHE_NAME = 'bharat-water-tech-shell-v6';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './service-worker.js'
+  './service-worker.js',
+  './assets/bharat-signature.png'
 ];
 
 self.addEventListener('install', event => {
