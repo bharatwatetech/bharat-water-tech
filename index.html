@@ -223,7 +223,6 @@ function renderQuote(){
     <div class="acts">
       <button class="btn" id="b-prev">Preview</button>
       <button class="btn pri" id="b-share">Share PNG</button>
-      <button class="btn" id="b-pdf">Export PDF</button>
     </div>`;
   $('#q-dt').value = cur.dt;
   [['no','#q-no'],['date','#q-date'],['name','#q-name'],['mobile','#q-mob'],['addr','#q-addr'],['dv','#q-dv'],['remarks','#q-rem']].forEach(([k,s])=>{
@@ -233,7 +232,6 @@ function renderQuote(){
   $('#q-add').onclick = () => { cur.rows.push({d:'',q:1,r:''}); saveDraft(); drawRows(); };
   $('#b-prev').onclick = () => issueAndExport('preview');
   $('#b-share').onclick = () => issueAndExport('share');
-  $('#b-pdf').onclick = () => issueAndExport('pdf');
   drawRows();
 }
 function drawRows(){
@@ -351,28 +349,40 @@ function canvasToPdfBlob(cv){
   async function issueAndExport(mode, existing){
   const q = existing ? {...existing} : {...cur, rows:cur.rows.map(r=>({...r})), greetings:getGreetings()};
   if(!existing){
+    q.no=String(q.no||'').trim();
+    q.date=String(q.date||'').trim();
+    if(!q.no) return toast('Enter quotation number');
+    if(!/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(q.date)) return toast('Date DD/MM/YYYY format mein likhein');
+    const [dd,mm,yyyy]=q.date.split('/').map(Number), dt=new Date(yyyy,mm-1,dd);
+    if(dt.getFullYear()!==yyyy||dt.getMonth()!==mm-1||dt.getDate()!==dd) return toast('Valid quotation date enter karein');
+    if(Q().some(x=>String(x.no).toLowerCase()===q.no.toLowerCase())) return toast('Quotation number already used');
     if(!q.name.trim()) return toast('Enter customer name');
     if(!calc(q).rows.some(r=>r.a>0)) return toast('Add at least one item');
-    q.code = await makeCode(q);
+    q.code=await makeCode(q);
   }
-  const cv = await renderCanvas(q);
+  const cv=await renderCanvas(q);
   if(mode==='preview'){
     modal(`<img src="${cv.toDataURL('image/png')}" alt="Preview"><p class="mut">Verification: ${esc(q.code)}</p><div class="acts"><button class="btn" onclick="closeM()">Close</button></div>`);
     return;
   }
-  const blob = mode==='pdf' ? canvasToPdfBlob(cv) : await new Promise(r=>cv.toBlob(r,'image/png'));
-  const file = new File([blob], q.no+(mode==='pdf'?'.pdf':'.png'), {type:blob.type});
-  const shareText = `Bharat Water Tech Quotation ${q.no} (Valid 3 days)\nVerification Code: ${q.code}`;
-  if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:q.no,text:shareText});}catch(e){if(e.name==='AbortError')return;}
+  const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png'));
+  if(!blob) return toast('PNG image create nahi ho payi. Dobara try karein.');
+  const file=new File([blob],q.no+'.png',{type:'image/png'});
+  const shareText=`Bharat Water Tech Quotation ${q.no} (Valid 3 days)\\nVerification Code: ${q.code}`;
+  let shared=false, nativeShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
+  if(nativeShare){
+    try{await navigator.share({files:[file],title:q.no,text:shareText});shared=true;}
+    catch(e){if(e&&e.name==='AbortError')return;return toast('Share nahi ho paya. Dobara try karein.');}
   }else{
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    shared=true;toast('PNG download ho gayi. Ab ise customer ko share kar dein.');
   }
-  if(!existing){
-    const list=Q();
-    if(!list.some(x=>x.no===q.no)){list.unshift(q);LS.s('bwt_quotes',list);LS.s('bwt_seq',seq()+1);}
-    cur=blank(); saveDraft(); renderQuote(); renderHist(); renderCust();
-    toast('Issued & saved · Code '+q.code);
+  if(!existing&&shared){
+    const list=Q();list.unshift(q);LS.s('bwt_quotes',list);
+    const numeric=parseInt(q.no.replace(/\\D/g,''),10)||0;LS.s('bwt_seq',Math.max(seq()+1,numeric+1));
+    cur=blank();saveDraft();renderQuote();renderHist();renderCust();
+    if(nativeShare)toast('Quotation shared & saved · Code '+q.code);
   }
 }
 
