@@ -318,6 +318,16 @@ async function renderCanvas(q){
   });
 
   const fy = H-115;
+  // Black handwritten-style Bharat signature on every customer-facing quotation PNG.
+  x.save();
+  x.textAlign='right';
+  x.fillStyle='#111111';
+  x.font='italic 600 62px "Brush Script MT", "Segoe Script", "URW Chancery L", cursive';
+  x.fillText('Bharat',W-88,fy-52);
+  x.strokeStyle='#111111';x.lineWidth=3.2;x.lineCap='round';
+  x.beginPath();x.moveTo(W-355,fy-29);x.bezierCurveTo(W-270,fy+5,W-170,fy-83,W-72,fy-48);x.stroke();
+  x.font='500 16px Jost,sans-serif';x.fillText('Authorized Signature',W-88,fy-9);
+  x.restore();
   x.fillStyle='#F8E4E0';x.fillRect(60,fy,W-120,62);x.strokeStyle='#C9A46A';x.strokeRect(60,fy,W-120,62);
   x.fillStyle='#8D2344';x.font='700 20px Jost,sans-serif';
   x.fillText('Verification Code: '+(q.code||'PENDING'),80,fy+38);
