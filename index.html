@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bharat Water Tech</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBF6">
+<meta name="description" content="Bharat Water Tech quotation and business management app.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bharat Water Tech">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500&display=swap">
+<style>
+:root{--bg:#FFFBF6;--blush:#FAE8E3;--gold:#C9A46A;--ink:#4A3A3C;--rose:#A8646E;--mut:#8C7B7B;--line:#EFE0CB;--sh:0 6px 22px rgba(201,164,106,.16);color-scheme:light}
+*,*:before,*:after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(180deg,#FCE6DE 0,#FFF6F0 240px,#FFFBF6 520px) fixed;color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;color:var(--rose);margin:0}
+h3{font-size:23px;margin-bottom:4px}
+header{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 16px;position:relative}
+header:after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+header h1{font-size:23px;letter-spacing:3px;line-height:1.1}
+header i{font-family:"Cormorant Garamond",serif;color:var(--gold);font-size:16px;font-weight:600}
+.greet-line{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;color:#B58A4E;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+main{flex:1;overflow:auto;padding:16px 14px 116px;max-width:640px;width:100%;margin:0 auto}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;background:rgba(255,255,255,.95);border:1px solid var(--gold);border-radius:26px;padding:6px;box-shadow:0 10px 30px rgba(168,100,110,.18);max-width:616px;margin:0 auto}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:500 11px Jost,sans-serif;padding:7px 2px;border-radius:20px}
+nav button.on{color:var(--rose);background:linear-gradient(#FBEAE4,#F8DED6);box-shadow:inset 0 0 0 1px rgba(201,164,106,.5)}
+.hero,.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;margin-bottom:14px;box-shadow:var(--sh)}
+.hero{background:linear-gradient(135deg,#FBE3DA,#FFF8F1 70%);border-color:var(--gold)}
+.stats{display:flex;gap:14px;border-top:1px solid rgba(201,164,106,.45);padding-top:10px;margin-top:10px}
+.stats b{display:block;font:700 30px/1 "Cormorant Garamond",serif;color:var(--rose)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#FFFDFA;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{border:1px solid var(--gold);background:#fff;color:var(--rose);border-radius:14px;padding:11px 14px;font:500 14px Jost,sans-serif;cursor:pointer}
+.btn.pri{background:linear-gradient(135deg,#EBC9B6,#D2A56F);color:#fff;border:0}
+.btn.del{color:#B4534F;border-color:#EBC9C4}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:11px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts .btn{flex:1}
+.item{display:grid;grid-template-columns:1fr 68px 92px 34px;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:8px 0}
+.item .d{grid-column:1/-1}.amt{grid-column:1/4;text-align:right;color:var(--mut);font-size:13px}
+.tot{display:flex;justify-content:space-between;padding:4px 0}
+.gt{font:700 25px "Cormorant Garamond",serif;color:var(--rose);border-top:1px solid var(--gold);margin-top:8px;padding-top:8px}
+.mut{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:28px 12px;border:1px dashed var(--gold);border-radius:18px;background:rgba(255,255,255,.65)}
+.modal{position:fixed;inset:0;background:rgba(74,58,60,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .in{background:var(--bg);border:1px solid var(--gold);border-radius:22px;padding:16px;max-width:560px;width:100%;max-height:90%;overflow:auto}
+.modal img{width:100%;border:1px solid var(--line);border-radius:12px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;display:none;z-index:30;max-width:90%;text-align:center}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc button{padding:14px 0;font-size:20px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.scr{grid-column:1/-1;text-align:right;font:600 34px "Cormorant Garamond",serif;padding:8px;border-bottom:1px solid var(--gold);color:var(--rose)}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--blush);color:var(--rose)}
+</style>
+</head>
+<body>
+<div id="gate" style="max-width:400px;margin:auto;padding:24px;width:100%" hidden></div>
+<div id="app" hidden style="display:none;flex-direction:column;height:100%">
+  <header>
+    <div id="hdr-greet" class="greet-line"></div>
+    <h1>BHARAT WATER TECH</h1>
+    <i>Pure Water. Better Life.</i>
+  </header>
+  <main>
+    <section id="t-quote"></section>
+    <section id="t-hist" hidden></section>
+    <section id="t-cust" hidden></section>
+    <section id="t-sched" hidden></section>
+    <section id="t-more" hidden></section>
+  </main>
+  <nav>
+    <button data-t="quote" class="on">Quote</button>
+    <button data-t="hist">History</button>
+    <button data-t="cust">Customers</button>
+    <button data-t="sched">Schedule</button>
+    <button data-t="more">More</button>
+  </nav>
+</div>
+<div class="modal" id="modal"><div class="in" id="mbody"></div></div>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LS = {
+  g(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Storage unavailable')}}
+};
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => (+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today = () => new Date().toLocaleDateString('en-GB');
+const GREETINGS = { ram:'राम राम जी', radhe:'राधे राधे', shiva:'ॐ नमः शिवाय' };
+const TERMS = [
+  'This quotation is valid for 3 days from the date of issue.',
+  'Prices and product availability are subject to change thereafter.',
+  'Product specifications and model numbers will be as mentioned in the quotation.',
+  'Any change in product selection or quantity may require a revised quotation.',
+  'Installation or additional services will be provided only if included in the quoted details.'
+];
+
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+$('#modal').onclick = e => { if(e.target.id==='modal') closeM(); };
+
+const Q = () => LS.g('bwt_quotes', []);
+const R = () => LS.g('bwt_rem', []);
+const seq = () => LS.g('bwt_seq', 108);
+const getGreetings = () => {
+  const sel = LS.g('bwt_greet', ['ram','shiva']);
+  return (Array.isArray(sel)?sel:[]).map(k=>GREETINGS[k]).filter(Boolean);
+};
+const nextNo = () => {
+  const used = new Set(Q().map(q=>parseInt(String(q.no).replace(/\D/g,''),10)||0));
+  let n = seq(); while(used.has(n)) n++; return 'BWT'+n;
+};
+function blank(){return{no:nextNo(),date:today(),name:'',mobile:'',addr:'',rows:[{d:'',q:1,r:''},{d:'',q:1,r:''}],dt:'pct',dv:'',remarks:'',code:''}}
+let cur = LS.g('bwt_draft') || blank();
+
+function calc(q){
+  const rows = (q.rows||[]).map(r=>({...r,a:Math.round((+r.q||0)*(+r.r||0)*100)/100}));
+  const sub = rows.reduce((s,r)=>s+r.a,0);
+  const disc = Math.round(Math.min(Math.max(q.dt==='pct'?sub*(+q.dv||0)/100:(+q.dv||0),0),sub)*100)/100;
+  return {rows,sub,disc,total:Math.round((sub-disc)*100)/100};
+}
+function words(v){
+  const r = Math.floor(+v||0);
+  if(!r) return 'Rupees Zero Only';
+  const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two=n=>n<20?a[n]:b[Math.floor(n/10)]+(n%10?' '+a[n%10]:'');
+  const three=n=>(n>=100?a[Math.floor(n/100)]+' Hundred'+(n%100?' ':'') : '')+(n%100?two(n%100):'');
+  let x=r,out=[];
+  const cr=Math.floor(x/1e7);x%=1e7;const lk=Math.floor(x/1e5);x%=1e5;const th=Math.floor(x/1e3);x%=1e3;
+  if(cr)out.push(three(cr)+' Crore');if(lk)out.push(two(lk)+' Lakh');if(th)out.push(two(th)+' Thousand');if(x)out.push(three(x));
+  return 'Rupees '+out.join(' ')+' Only';
+}
+async function makeCode(q){
+  const c = calc(q);
+  const raw = [q.no,q.date,q.name,q.mobile,q.addr,c.total,JSON.stringify(c.rows.map(r=>[r.d,r.q,r.r]))].join('|');
+  const buf = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+  const hex = [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12).toUpperCase();
+  return hex.match(/.{4}/g).join('-');
+}
+
+/* Auth (local multi-account) */
+async function hashPw(pw,salt){
+  const b = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pw));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function accounts(){return LS.g('bwt_users',[]);}
+function showGate(){
+  const g=$('#gate'), users=accounts();
+  g.hidden=false; $('#app').style.display='none';
+  if(!users.length){
+    g.innerHTML=`<div class="box"><h2>Bharat Water Tech</h2><p class="mut">Create primary owner account</p>
+      <label>Name</label><input id="u-n" value="Primary Owner">
+      <label>Password (min 6 chars)</label><input type="password" id="u-p">
+      <button class="btn pri" id="u-save" style="width:100%;margin-top:12px">Create & Open</button></div>`;
+    $('#u-save').onclick = async()=>{
+      const name=$('#u-n').value.trim()||'Owner', pw=$('#u-p').value;
+      if(pw.length<6) return toast('Minimum 6 characters required');
+      const salt=crypto.randomUUID();
+      LS.s('bwt_users',[{name,salt,hash:await hashPw(pw,salt)}]);
+      LS.s('bwt_session',name); openApp();
+    };
+  }else{
+    g.innerHTML=`<div class="box"><h2>Bharat Water Tech</h2>
+      <label>Account</label><select id="u-sel">${users.map(u=>`<option>${esc(u.name)}</option>`).join('')}</select>
+      <label>Password</label><input type="password" id="u-p">
+      <button class="btn pri" id="u-in" style="width:100%;margin-top:12px">Unlock</button></div>`;
+    $('#u-in').onclick = async()=>{
+      const u=users.find(x=>x.name===$('#u-sel').value);
+      if(!u || await hashPw($('#u-p').value,u.salt)!==u.hash) return toast('Wrong password');
+      LS.s('bwt_session',u.name); openApp();
+    };
+  }
+}
+function openApp(){
+  $('#gate').hidden=true; $('#app').style.display='flex';
+  const gl=getGreetings();
+  $('#hdr-greet').textContent = gl.join(' · ');
+  renderQuote(); renderHist(); renderCust(); renderSched(); renderMore(); show('quote');
+}
+
+function saveDraft(){LS.s('bwt_draft',cur);}
+function renderQuote(){
+  const h=new Date().getHours(), sal=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const openR=R().filter(r=>!r.done).length;
+  $('#t-quote').innerHTML = `
+    <div class="hero">
+      <div class="mut">${sal} · ${LS.g('bwt_session','Owner')}</div>
+      <div class="stats">
+        <div><b>${Q().length}</b><span class="mut">Quotations</span></div>
+        <div><b>${openR}</b><span class="mut">Open reminders</span></div>
+        <div><b>3 Days</b><span class="mut">Validity</span></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="row"><div><label>Quotation No.</label><input value="${esc(cur.no)}" readonly></div><div><label>Date</label><input value="${esc(cur.date)}" readonly></div></div>
+      <label>Customer Name</label><input id="q-name" value="${esc(cur.name)}">
+      <label>Mobile</label><input id="q-mob" value="${esc(cur.mobile)}">
+      <label>Address</label><input id="q-addr" value="${esc(cur.addr)}">
+    </div>
+    <div class="box">
+      <h3>Products</h3>
+      <div id="q-rows"></div>
+      <button class="btn sm" id="q-add" style="margin-top:10px">+ Add item</button>
+    </div>
+    <div class="box">
+      <div class="row">
+        <div><label>Discount Type</label><select id="q-dt"><option value="pct">Percent (%)</option><option value="amt">Fixed (₹)</option></select></div>
+        <div><label>Discount</label><input id="q-dv" inputmode="decimal" value="${esc(cur.dv)}"></div>
+      </div>
+      <div id="q-sums" style="margin-top:10px"></div>
+      <label>Remarks</label><textarea id="q-rem" rows="2">${esc(cur.remarks)}</textarea>
+    </div>
+    <div class="acts">
+      <button class="btn" id="b-prev">Preview</button>
+      <button class="btn pri" id="b-share">Share PNG</button>
+      <button class="btn" id="b-pdf">Export PDF</button>
+    </div>`;
+  $('#q-dt').value = cur.dt;
+  [['name','#q-name'],['mobile','#q-mob'],['addr','#q-addr'],['dv','#q-dv'],['remarks','#q-rem']].forEach(([k,s])=>{
+    $(s).oninput = e => { cur[k]=e.target.value; saveDraft(); drawSums(); };
+  });
+  $('#q-dt').onchange = e => { cur.dt=e.target.value; saveDraft(); drawSums(); };
+  $('#q-add').onclick = () => { cur.rows.push({d:'',q:1,r:''}); saveDraft(); drawRows(); };
+  $('#b-prev').onclick = () => issueAndExport('preview');
+  $('#b-share').onclick = () => issueAndExport('share');
+  $('#b-pdf').onclick = () => issueAndExport('pdf');
+  drawRows();
+}
+function drawRows(){
+  $('#q-rows').innerHTML = cur.rows.map((r,i)=>`
+    <div class="item">
+      <div class="d"><label>${i+1}. Description</label><input data-i="${i}" data-k="d" value="${esc(r.d)}"></div>
+      <div><label>Qty</label><input data-i="${i}" data-k="q" inputmode="decimal" value="${esc(r.q)}"></div>
+      <div><label>Rate (₹)</label><input data-i="${i}" data-k="r" inputmode="decimal" value="${esc(r.r)}"></div>
+      <button class="btn del sm" data-x="${i}">✕</button>
+      <div class="amt" id="a${i}"></div>
+    </div>`).join('');
+  $$('#q-rows input').forEach(el=>el.oninput=e=>{cur.rows[el.dataset.i][el.dataset.k]=e.target.value;saveDraft();drawSums();});
+  $$('#q-rows [data-x]').forEach(b=>b.onclick=()=>{cur.rows.splice(b.dataset.x,1);if(!cur.rows.length)cur.rows.push({d:'',q:1,r:''});saveDraft();drawRows();});
+  drawSums();
+}
+function drawSums(){
+  const c = calc(cur);
+  c.rows.forEach((r,i)=>{const e=$('#a'+i);if(e)e.textContent='Amount: ₹'+money(r.a);});
+  $('#q-sums').innerHTML = `
+    <div class="tot"><span>Sub Total</span><span>₹${money(c.sub)}</span></div>
+    <div class="tot"><span>Discount</span><span>− ₹${money(c.disc)}</span></div>
+    <div class="tot gt"><span>Grand Total</span><span>₹${money(c.total)}</span></div>
+    <div class="mut">${words(c.total)}</div>`;
+}
+
+async function renderCanvas(q){
+  const c = calc(q), rows = c.rows.filter(r=>r.d||r.a);
+  const n = Math.max(5, rows.length);
+  const W = 1000, H = 980 + n*46;
+  const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#FCE6DE'); g.addColorStop(0.35,'#FFF8F2'); g.addColorStop(1,'#FFFDF9');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.strokeStyle='#C9A46A'; x.lineWidth=3; x.strokeRect(20,20,W-40,H-40);
+
+  const gl = Array.isArray(q.greetings)&&q.greetings.length ? q.greetings : getGreetings();
+  x.textAlign='center';
+  if(gl.length){x.fillStyle='#B58A4E';x.font='italic 600 22px "Cormorant Garamond",serif';x.fillText(gl.join('   ·   '),W/2,64);}
+  x.fillStyle='#A8646E';x.font='700 44px "Cormorant Garamond",serif';x.fillText('BHARAT WATER TECH',W/2,114);
+  x.fillStyle='#C9A46A';x.font='italic 600 24px "Cormorant Garamond",serif';x.fillText('Pure Water. Better Life.',W/2,148);
+  x.fillStyle='#FFFDF9';x.fillRect(60,180,W-120,130);x.strokeStyle='#C9A46A';x.lineWidth=1.5;x.strokeRect(60,180,W-120,130);
+  x.textAlign='left';x.fillStyle='#4A3A3C';x.font='500 20px Jost,sans-serif';
+  x.fillText('Customer: '+(q.name||'-'),84,220);x.fillText('Mobile: '+(q.mobile||'-'),84,256);x.fillText('Address: '+(q.addr||'-'),84,292);
+  x.fillText('Quotation No: '+q.no,580,220);x.fillText('Date: '+q.date,580,256);x.fillText('Validity: 3 Days',580,292);
+
+  const ty=345;
+  x.fillStyle='#F6D9CB';x.fillRect(60,ty,W-120,44);
+  x.fillStyle='#A8646E';x.font='700 20px Jost,sans-serif';
+  x.fillText('Sr.',78,ty+29);x.fillText('Product Description',150,ty+29);x.fillText('Qty',610,ty+29);x.fillText('Rate (₹)',700,ty+29);x.fillText('Amount (₹)',835,ty+29);
+  for(let i=0;i<n;i++){
+    const y=ty+44+i*46, r=rows[i];
+    x.fillStyle=i%2?'#FFF6F1':'#FFFFFF';x.fillRect(60,y,W-120,46);
+    x.strokeStyle='#EFE0CB';x.lineWidth=1;x.strokeRect(60,y,W-120,46);
+    x.fillStyle='#4A3A3C';x.font='400 19px Jost,sans-serif';
+    x.fillText(String(i+1),78,y+30);
+    if(r){
+      x.fillText(String(r.d||''),150,y+30);
+      x.fillText(String(r.q||''),615,y+30);
+      x.fillText(money(r.r),700,y+30);
+      x.fillText(money(r.a),835,y+30);
+    }
+  }
+  const sy = ty+44+n*46+24;
+  x.textAlign='right';x.fillStyle='#4A3A3C';x.font='500 22px Jost,sans-serif';
+  x.fillText('Sub Total: ₹'+money(c.sub),W-70,sy);
+  x.fillText('Discount: − ₹'+money(c.disc),W-70,sy+34);
+  x.fillStyle='#A8646E';x.font='700 28px "Cormorant Garamond",serif';
+  x.fillText('Grand Total: ₹'+money(c.total),W-70,sy+72);
+  x.textAlign='left';x.fillStyle='#4A3A3C';x.font='italic 500 20px "Cormorant Garamond",serif';
+  x.fillText(words(c.total),60,sy+112);
+
+  let wy = sy+155;
+  x.fillStyle='#A8646E';x.font='700 22px "Cormorant Garamond",serif';x.fillText('Terms & Conditions (Valid for 3 Days)',60,wy);
+  wy+=30;x.fillStyle='#4A3A3C';x.font='400 17px Jost,sans-serif';
+  TERMS.forEach((t,i)=>{
+    const line=(i+1)+'. '+t;
+    const maxW=W-140;
+    if(x.measureText(line).width>maxW){
+      const wordsArr=line.split(' ');let l1='',l2='';
+      for(const w of wordsArr){if(x.measureText(l1+' '+w).width<=maxW)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w;}
+      x.fillText(l1,68,wy);wy+=24;x.fillText('   '+l2,68,wy);wy+=26;
+    }else{x.fillText(line,68,wy);wy+=26;}
+  });
+
+  const fy = H-115;
+  x.fillStyle='#FAE8E3';x.fillRect(60,fy,W-120,62);x.strokeStyle='#C9A46A';x.strokeRect(60,fy,W-120,62);
+  x.fillStyle='#A8646E';x.font='700 20px Jost,sans-serif';
+  x.fillText('Verification Code: '+(q.code||'PENDING'),80,fy+38);
+  x.textAlign='right';x.fillStyle='#4A3A3C';x.font='500 18px Jost,sans-serif';
+  x.fillText('9780402929 · Clean Water. Healthy Life.',W-80,fy+38);
+  return cv;
+}
+
+function canvasToPdfBlob(cv){
+  const jpg=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]);
+  const w=595.28,h=+(w*cv.height/cv.width).toFixed(2);
+  const parts=[],off=[];let pos=0;
+  const push=s=>{parts.push(s);pos+=s.length;};
+  const obj=(i,s)=>{off[i]=pos;push(i+' 0 obj\n'+s+'\nendobj\n');};
+  push('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+  off[4]=pos;
+  push(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);
+  push(jpg);push('\nendstream\nendobj\n');
+  const cs=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
+  obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+  const xr=pos;
+  push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join(''));
+  push(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob([Uint8Array.from(parts.join(''),c=>c.charCodeAt(0))],{type:'application/pdf'});
+}
+  async function issueAndExport(mode, existing){
+  const q = existing ? {...existing} : {...cur, rows:cur.rows.map(r=>({...r})), greetings:getGreetings()};
+  if(!existing){
+    if(!q.name.trim()) return toast('Enter customer name');
+    if(!calc(q).rows.some(r=>r.a>0)) return toast('Add at least one item');
+    q.code = await makeCode(q);
+  }
+  const cv = await renderCanvas(q);
+  if(mode==='preview'){
+    modal(`<img src="${cv.toDataURL('image/png')}" alt="Preview"><p class="mut">Verification: ${esc(q.code)}</p><div class="acts"><button class="btn" onclick="closeM()">Close</button></div>`);
+    return;
+  }
+  const blob = mode==='pdf' ? canvasToPdfBlob(cv) : await new Promise(r=>cv.toBlob(r,'image/png'));
+  const file = new File([blob], q.no+(mode==='pdf'?'.pdf':'.png'), {type:blob.type});
+  const shareText = `Bharat Water Tech Quotation ${q.no} (Valid 3 days)\nVerification Code: ${q.code}`;
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:q.no,text:shareText});}catch(e){if(e.name==='AbortError')return;}
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+  }
+  if(!existing){
+    const list=Q();
+    if(!list.some(x=>x.no===q.no)){list.unshift(q);LS.s('bwt_quotes',list);LS.s('bwt_seq',seq()+1);}
+    cur=blank(); saveDraft(); renderQuote(); renderHist(); renderCust();
+    toast('Issued & saved · Code '+q.code);
+  }
+}
+
+function renderHist(){
+  const s=($('#h-q')||{}).value||'';
+  const l=Q().filter(q=>(q.no+q.name+q.mobile+q.code).toLowerCase().includes(s.toLowerCase()));
+  $('#t-hist').innerHTML=`<input id="h-q" placeholder="Search number, name, mobile, code" value="${esc(s)}">`+
+    (l.length?l.map(q=>`<div class="box" style="margin-top:10px">
+      <b>${esc(q.no)}</b> <span class="mut">${esc(q.date)} · Code: ${esc(q.code)}</span>
+      <div>${esc(q.name)} · ₹${money(calc(q).total)}</div>
+      <div class="acts">
+        <button class="btn sm" onclick="issueAndExport('preview',Q().find(x=>x.no==='${q.no}'))">View</button>
+        <button class="btn sm" onclick="issueAndExport('share',Q().find(x=>x.no==='${q.no}'))">Reshare</button>
+        <button class="btn sm" onclick="dupQuote('${q.no}')">Duplicate</button>
+        <button class="btn sm del" onclick="delQuote('${q.no}')">Delete</button>
+      </div></div>`).join(''):'<div class="empty">No quotations yet.</div>');
+  $('#h-q').oninput = () => {renderHist();const e=$('#h-q');e.focus();e.setSelectionRange(e.value.length,e.value.length);};
+}
+function dupQuote(no){
+  const q=Q().find(x=>x.no===no);if(!q)return;
+  cur={...JSON.parse(JSON.stringify(q)),no:nextNo(),date:today(),code:''};
+  saveDraft();renderQuote();show('quote');toast('Duplicated with new number');
+}
+function delQuote(no){
+  if(!confirm('Delete '+no+'?'))return;
+  LS.s('bwt_quotes',Q().filter(x=>x.no!==no));renderHist();renderCust();renderMore();toast('Deleted');
+}
+
+function renderCust(){
+  const map={};
+  Q().forEach(q=>{const k=(q.mobile||q.name).trim().toLowerCase();if(!k)return;(map[k]=map[k]||{name:q.name,mobile:q.mobile,addr:q.addr,items:[]}).items.push(q);});
+  const list=Object.values(map);
+  $('#t-cust').innerHTML = list.length ? list.map(u=>`<div class="box">
+    <b>${esc(u.name)}</b> <span class="mut">${esc(u.mobile)}</span>
+    <div class="mut">${esc(u.addr)}</div>
+    <div style="margin-top:8px">${u.items.map(q=>`<div class="tot"><span>${q.no} (${q.date})</span><span>₹${money(calc(q).total)}</span></div>`).join('')}</div>
+  </div>`).join('') : '<div class="empty">Customers appear automatically from issued quotations.</div>';
+}
+
+function renderSched(){
+  const list=R();
+  $('#t-sched').innerHTML=`<div class="box">
+    <h3>Reminder</h3>
+    <label>Title</label><input id="r-title" placeholder="RO Installation / AMC Service">
+    <div class="row">
+      <div><label>Type</label><select id="r-type"><option>Delivery</option><option>Installation</option><option>Service</option><option>Warranty</option></select></div>
+      <div><label>Date</label><input type="date" id="r-date" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <button class="btn pri" id="r-save" style="width:100%;margin-top:12px">Add Reminder</button>
+  </div>`+list.map((r,i)=>`<div class="box">
+    <b>${esc(r.title)}</b> <span class="tag">${esc(r.type)}</span>
+    <div class="mut">${esc(r.date)} · ${r.done?'Completed':'Open'}</div>
+    <div class="acts">
+      <button class="btn sm" onclick="toggleRem(${i})">${r.done?'Reopen':'Complete'}</button>
+      <button class="btn sm del" onclick="delRem(${i})">Delete</button>
+    </div>
+  </div>`).join('');
+  $('#r-save').onclick=()=>{
+    const t=$('#r-title').value.trim();if(!t)return toast('Enter title');
+    const n=R();n.unshift({title:t,type:$('#r-type').value,date:$('#r-date').value,done:false});
+    LS.s('bwt_rem',n);renderSched();renderQuote();toast('Reminder saved');
+  };
+}
+function toggleRem(i){const n=R();n[i].done=!n[i].done;LS.s('bwt_rem',n);renderSched();renderQuote();}
+function delRem(i){const n=R();n.splice(i,1);LS.s('bwt_rem',n);renderSched();renderQuote();}
+
+let cExpr='';
+function renderMore(){
+  const totalVol = Q().reduce((s,q)=>s+calc(q).total,0);
+  const sel = LS.g('bwt_greet',['ram','shiva']);
+  $('#t-more').innerHTML=`
+    <div class="box">
+      <h3>Calculator</h3>
+      <div class="calc">
+        <div class="scr" id="c-scr">${esc(cExpr||'0')}</div>
+        ${['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(k=>`<button onclick="calcKey('${k}')" ${k==='0'?'style="grid-column:span 2"':''}>${k}</button>`).join('')}
+      </div>
+    </div>
+    <div class="box">
+      <h3>Reports</h3>
+      <div class="tot"><span>Total Quotations</span><b>${Q().length}</b></div>
+      <div class="tot"><span>Total Quoted Value</span><b>₹${money(totalVol)}</b></div>
+    </div>
+    <div class="box">
+      <h3>Hindi Greetings (One Line)</h3>
+      ${Object.entries(GREETINGS).map(([k,v])=>`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" style="width:auto" ${sel.includes(k)?'checked':''} onchange="toggleGreet('${k}',this.checked)"> ${v}</label>`).join('')}
+    </div>
+    <div class="box">
+      <h3>Backup & Accounts</h3>
+      <div class="acts">
+        <button class="btn" onclick="exportBackup()">Export JSON</button>
+        <button class="btn" onclick="$('#imp-f').click()">Restore JSON</button>
+        <button class="btn" onclick="addAccount()">Add Account</button>
+        <button class="btn del" onclick="lockApp()">Lock</button>
+      </div>
+      <input type="file" id="imp-f" accept=".json" hidden onchange="importBackup(this)">
+    </div>`;
+}
+function calcKey(k){
+  if(k==='C')cExpr='';
+  else if(k==='⌫')cExpr=cExpr.slice(0,-1);
+  else if(k==='='){
+    try{const ex=cExpr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/(\d+\.?\d*)%/g,'($1/100)');
+      if(/[^0-9+\-*/().\s]/.test(ex))throw 0;
+      const v=Function('"use strict";return('+ex+')')();
+      cExpr=isFinite(v)?String(+v.toFixed(6)):'';
+    }catch{toast('Invalid expression');}
+  }else cExpr+=k;
+  $('#c-scr').textContent=cExpr||'0';
+}
+function toggleGreet(k,on){
+  const s=new Set(LS.g('bwt_greet',['ram','shiva']));
+  on?s.add(k):s.delete(k);
+  LS.s('bwt_greet',[...s]);
+  $('#hdr-greet').textContent=getGreetings().join(' · ');
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify({quotes:Q(),rem:R(),seq:seq(),greet:LS.g('bwt_greet',['ram','shiva'])})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bharat-water-tech-backup.json';a.click();
+}
+async function importBackup(inp){
+  try{const d=JSON.parse(await inp.files[0].text());
+    if(!Array.isArray(d.quotes)||!Array.isArray(d.rem))throw 0;
+    LS.s('bwt_quotes',d.quotes);LS.s('bwt_rem',d.rem);if(d.seq)LS.s('bwt_seq',d.seq);
+    if(d.greet)LS.s('bwt_greet',d.greet);
+    openApp();toast('Backup restored');
+  }catch{toast('Invalid backup file');}
+}
+function addAccount(){
+  modal(`<h3>Add Account</h3><label>Name</label><input id="na"><label>Password (min 6)</label><input type="password" id="np"><div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn pri" id="ns">Save</button></div>`);
+  $('#ns').onclick=async()=>{
+    const name=$('#na').value.trim(),pw=$('#np').value;
+    if(!name||pw.length<6)return toast('Enter name and 6+ char password');
+    const u=accounts();const salt=crypto.randomUUID();
+    u.push({name,salt,hash:await hashPw(pw,salt)});LS.s('bwt_users',u);closeM();toast('Account added');
+  };
+}
+function lockApp(){LS.s('bwt_session','');showGate();}
+
+function show(t){
+  ['quote','hist','cust','sched','more'].forEach(k=>$('#t-'+k).hidden=k!==t);
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='more')renderMore();
+}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+if(LS.g('bwt_session') && accounts().length) openApp(); else showGate();
+</script>
+<script>
+// Register the offline app shell. GitHub Pages serves this app over HTTPS.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err =>
+      console.warn('Offline support could not be registered:', err)
+    );
+  });
+}
+</script>
+</body>
+</html>
