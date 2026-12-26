@@ -187,7 +187,8 @@ function showGate(){
       const u=users.find(x=>x.name===$('#u-sel').value);
       if(!u || await hashPw($('#u-p').value,u.salt)!==u.hash) return toast('Wrong password');
       LS.s('bwt_session',u.name); openApp();
-    };  }
+    };
+  }
 }
 function openApp(){
   $('#gate').hidden=true; $('#app').style.display='flex';
@@ -210,7 +211,7 @@ function renderQuote(){
       </div>
     </div>
     <div class="box">
-      <div class="row"><div><label>Quotation No.</label><input id="q-no" value="${esc(cur.no)}" autocomplete="off" aria-label="Editable quotation number"></div><div><label>Date (DD/MM/YYYY)</label><input id="q-date" type="date" value="${esc(dateToISO(cur.date))}" aria-label="Select quotation date" style="min-height:45px"></div></div>
+      <div class="row"><div><label>Quotation No.</label><input id="q-no" value="${esc(cur.no)}" autocomplete="off" aria-label="Editable quotation number"></div><div><label>Date (DD/MM/YYYY)</label><input id="q-date" type="date" value="${esc(dateToISO(cur.date))}" aria-label="Select quotation date from calendar" style="min-height:45px;width:100%;cursor:pointer" title="Tap to open calendar"></div></div>
       <label>Customer Name</label><input id="q-name" value="${esc(cur.name)}">
       <label>Mobile</label><input id="q-mob" value="${esc(cur.mobile)}">
       <label>Address</label><input id="q-addr" value="${esc(cur.addr)}">
@@ -236,7 +237,16 @@ function renderQuote(){
   [['no','#q-no'],['name','#q-name'],['mobile','#q-mob'],['addr','#q-addr'],['dv','#q-dv'],['remarks','#q-rem']].forEach(([k,s])=>{
     $(s).oninput = e => { cur[k]=e.target.value; saveDraft(); drawSums(); };
   });
-  $('#q-date').onchange = e => { cur.date=isoToDate(e.target.value); saveDraft(); };
+  const datePicker = $('#q-date');
+  const saveSelectedDate = e => { cur.date=isoToDate(e.target.value); saveDraft(); };
+  datePicker.addEventListener('change', saveSelectedDate);
+  datePicker.addEventListener('input', saveSelectedDate);
+  // Open the Android/browser native calendar when the date field is tapped.
+  datePicker.addEventListener('click', () => {
+    if (typeof datePicker.showPicker === 'function') {
+      try { datePicker.showPicker(); } catch (_) { /* browser may already have opened it */ }
+    }
+  });
   $('#q-dt').onchange = e => { cur.dt=e.target.value; saveDraft(); drawSums(); };
   $('#q-add').onclick = () => { cur.rows.push({d:'',q:1,r:''}); saveDraft(); drawRows(); };
   $('#b-prev').onclick = () => issueAndExport('preview');
@@ -376,7 +386,8 @@ function canvasToPdfBlob(cv){
     q.no=String(q.no||'').trim();
     q.date=String(q.date||'').trim();
     if(!q.no) return toast('Enter quotation number');
-    if(!/^\d{2}\/\d{2}\/\d{4}$/.test(q.date)) return toast('Date DD/MM/YYYY format mein likhein');    const [dd,mm,yyyy]=q.date.split('/').map(Number), dt=new Date(yyyy,mm-1,dd);
+    if(!/^\d{2}\/\d{2}\/\d{4}$/.test(q.date)) return toast('Date DD/MM/YYYY format mein likhein');
+    const [dd,mm,yyyy]=q.date.split('/').map(Number), dt=new Date(yyyy,mm-1,dd);
     if(dt.getFullYear()!==yyyy||dt.getMonth()!==mm-1||dt.getDate()!==dd) return toast('Valid quotation date enter karein');
     if(Q().some(x=>String(x.no).toLowerCase()===q.no.toLowerCase())) return toast('Quotation number already used');
     if(!q.name.trim()) return toast('Enter customer name');
