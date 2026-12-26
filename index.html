@@ -93,6 +93,15 @@ const LS = {
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money = n => (+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today = () => new Date().toLocaleDateString('en-GB');
+// Keep quotation dates as DD/MM/YYYY internally; native date input uses ISO YYYY-MM-DD.
+const dateToISO = v => {
+  const m = String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+};
+const isoToDate = v => {
+  const m = String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+};
 const GREETINGS = { ram:'राम राम जी', radhe:'राधे राधे', shiva:'ॐ नमः शिवाय' };
 const TERMS = [
   'This quotation is valid for 3 days from the date of issue.',
@@ -180,195 +189,7 @@ function showGate(){
       LS.s('bwt_session',u.name); openApp();
     };
   }
-}
-function openApp(){
-  $('#gate').hidden=true; $('#app').style.display='flex';
-  const gl=getGreetings();
-  $('#hdr-greet').textContent = gl.join(' · ');
-  renderQuote(); renderHist(); renderCust(); renderSched(); renderMore(); show('quote');
-}
-
-function saveDraft(){LS.s('bwt_draft',cur);}
-function renderQuote(){
-  const h=new Date().getHours(), sal=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-  const openR=R().filter(r=>!r.done).length;
-  $('#t-quote').innerHTML = `
-    <div class="hero">
-      <div class="mut">${sal} · ${LS.g('bwt_session','Owner')}</div>
-      <div class="stats">
-        <div><b>${Q().length}</b><span class="mut">Quotations</span></div>
-        <div><b>${openR}</b><span class="mut">Open reminders</span></div>
-        <div><b>3 Days</b><span class="mut">Validity</span></div>
-      </div>
-    </div>
-    <div class="box">
-      <div class="row"><div><label>Quotation No.</label><input id="q-no" value="${esc(cur.no)}" autocomplete="off" aria-label="Editable quotation number"></div><div><label>Date (DD/MM/YYYY)</label><input id="q-date" value="${esc(cur.date)}" inputmode="numeric" placeholder="DD/MM/YYYY" aria-label="Editable quotation date"></div></div>
-      <label>Customer Name</label><input id="q-name" value="${esc(cur.name)}">
-      <label>Mobile</label><input id="q-mob" value="${esc(cur.mobile)}">
-      <label>Address</label><input id="q-addr" value="${esc(cur.addr)}">
-    </div>
-    <div class="box">
-      <h3>Products</h3>
-      <div id="q-rows"></div>
-      <button class="btn sm" id="q-add" style="margin-top:10px">+ Add item</button>
-    </div>
-    <div class="box">
-      <div class="row">
-        <div><label>Discount Type</label><select id="q-dt"><option value="pct">Percent (%)</option><option value="amt">Fixed (₹)</option></select></div>
-        <div><label>Discount</label><input id="q-dv" inputmode="decimal" value="${esc(cur.dv)}"></div>
-      </div>
-      <div id="q-sums" style="margin-top:10px"></div>
-      <label>Remarks</label><textarea id="q-rem" rows="2">${esc(cur.remarks)}</textarea>
-    </div>
-    <div class="acts">
-      <button class="btn" id="b-prev">Preview</button>
-      <button class="btn pri" id="b-share">Share PNG</button>
-    </div>`;
-  $('#q-dt').value = cur.dt;
-  [['no','#q-no'],['date','#q-date'],['name','#q-name'],['mobile','#q-mob'],['addr','#q-addr'],['dv','#q-dv'],['remarks','#q-rem']].forEach(([k,s])=>{
-    $(s).oninput = e => { cur[k]=e.target.value; saveDraft(); if(k==='no'||k==='date') return; drawSums(); };
-  });
-  $('#q-dt').onchange = e => { cur.dt=e.target.value; saveDraft(); drawSums(); };
-  $('#q-add').onclick = () => { cur.rows.push({d:'',q:1,r:''}); saveDraft(); drawRows(); };
-  $('#b-prev').onclick = () => issueAndExport('preview');
-  $('#b-share').onclick = () => issueAndExport('share');
-  drawRows();
-}
-function drawRows(){
-  $('#q-rows').innerHTML = cur.rows.map((r,i)=>`
-    <div class="item">
-      <div class="d"><label>${i+1}. Description</label><input data-i="${i}" data-k="d" value="${esc(r.d)}"></div>
-      <div><label>Qty</label><input data-i="${i}" data-k="q" inputmode="decimal" value="${esc(r.q)}"></div>
-      <div><label>Rate (₹)</label><input data-i="${i}" data-k="r" inputmode="decimal" value="${esc(r.r)}"></div>
-      <button class="btn del sm" data-x="${i}">✕</button>
-      <div class="amt" id="a${i}"></div>
-    </div>`).join('');
-  $$('#q-rows input').forEach(el=>el.oninput=e=>{cur.rows[el.dataset.i][el.dataset.k]=e.target.value;saveDraft();drawSums();});
-  $$('#q-rows [data-x]').forEach(b=>b.onclick=()=>{cur.rows.splice(b.dataset.x,1);if(!cur.rows.length)cur.rows.push({d:'',q:1,r:''});saveDraft();drawRows();});
-  drawSums();
-}
-function drawSums(){
-  const c = calc(cur);
-  c.rows.forEach((r,i)=>{const e=$('#a'+i);if(e)e.textContent='Amount: ₹'+money(r.a);});
-  $('#q-sums').innerHTML = `
-    <div class="tot"><span>Sub Total</span><span>₹${money(c.sub)}</span></div>
-    <div class="tot"><span>Discount</span><span>− ₹${money(c.disc)}</span></div>
-    <div class="tot gt"><span>Grand Total</span><span>₹${money(c.total)}</span></div>
-    <div class="mut">${words(c.total)}</div>`;
-}
-
-window.bharatSignatureImage = window.bharatSignatureImage || new Image();
-if(!window.bharatSignatureImage.src) {
-  window.bharatSignatureImage.src = './assets/bharat-signature.png';
-}
-async function renderCanvas(q){
-  window.__lastQuotationForSignature = q;
-  if(!window.bharatSignatureImage.complete || !window.bharatSignatureImage.naturalWidth) {
-    await new Promise(resolve => {
-      window.bharatSignatureImage.addEventListener('load', resolve, {once:true});
-      window.bharatSignatureImage.addEventListener('error', resolve, {once:true});
-    });
-  }
-  const c = calc(q), rows = c.rows.filter(r=>r.d||r.a);
-  const n = Math.max(5, rows.length);
-  const W = 1000, H = 980 + n*46;
-  const cv = document.createElement('canvas'); cv.width=W; cv.height=H;
-  const x = cv.getContext('2d');
-  const g = x.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#F7E4E4'); g.addColorStop(0.35,'#FFFAF6'); g.addColorStop(1,'#FFFDF9');
-  x.fillStyle=g; x.fillRect(0,0,W,H);
-  x.strokeStyle='#C9A46A'; x.lineWidth=3; x.strokeRect(20,20,W-40,H-40);
-
-  const gl = Array.isArray(q.greetings)&&q.greetings.length ? q.greetings : getGreetings();
-  x.textAlign='center';
-  if(gl.length){x.fillStyle='#B58A4E';x.font='italic 600 22px "Cormorant Garamond",serif';x.fillText(gl.join('   ·   '),W/2,64);}
-  x.fillStyle='#8D2344';x.font='700 44px "Cormorant Garamond",serif';x.fillText('BHARAT WATER TECH',W/2,114);
-  x.fillStyle='#C99A61';x.font='italic 600 24px "Cormorant Garamond",serif';x.fillText('Pure Water. Better Life.',W/2,148);
-  x.fillStyle='#FFFDF9';x.fillRect(60,180,W-120,130);x.strokeStyle='#C9A46A';x.lineWidth=1.5;x.strokeRect(60,180,W-120,130);
-  x.textAlign='left';x.fillStyle='#4A3A3C';x.font='500 20px Jost,sans-serif';
-  x.fillText('Customer: '+(q.name||'-'),84,220);x.fillText('Mobile: '+(q.mobile||'-'),84,256);x.fillText('Address: '+(q.addr||'-'),84,292);
-  x.fillText('Quotation No: '+q.no,580,220);x.fillText('Date: '+q.date,580,256);x.fillText('Validity: 3 Days',580,292);
-
-  const ty=345;
-  x.fillStyle='#F8DFDA';x.fillRect(60,ty,W-120,44);
-  x.fillStyle='#8D2344';x.font='700 20px Jost,sans-serif';
-  x.fillText('Sr.',78,ty+29);x.fillText('Product Description',150,ty+29);x.fillText('Qty',610,ty+29);x.fillText('Rate (₹)',700,ty+29);x.fillText('Amount (₹)',835,ty+29);
-  for(let i=0;i<n;i++){
-    const y=ty+44+i*46, r=rows[i];
-    x.fillStyle=i%2?'#FFF6F1':'#FFFFFF';x.fillRect(60,y,W-120,46);
-    x.strokeStyle='#EFE0CB';x.lineWidth=1;x.strokeRect(60,y,W-120,46);
-    x.fillStyle='#4A3A3C';x.font='400 19px Jost,sans-serif';
-    x.fillText(String(i+1),78,y+30);
-    if(r){
-      x.fillText(String(r.d||''),150,y+30);
-      x.fillText(String(r.q||''),615,y+30);
-      x.fillText(money(r.r),700,y+30);
-      x.fillText(money(r.a),835,y+30);
-    }
-  }
-  const sy = ty+44+n*46+24;
-  x.textAlign='right';x.fillStyle='#4A3A3C';x.font='500 22px Jost,sans-serif';
-  x.fillText('Sub Total: ₹'+money(c.sub),W-70,sy);
-  x.fillText('Discount: − ₹'+money(c.disc),W-70,sy+34);
-  x.fillStyle='#8D2344';x.font='700 28px "Cormorant Garamond",serif';
-  x.fillText('Grand Total: ₹'+money(c.total),W-70,sy+72);
-  x.textAlign='left';x.fillStyle='#4A3A3C';x.font='italic 500 20px "Cormorant Garamond",serif';
-  x.fillText(words(c.total),60,sy+112);
-
-  let wy = sy+155;
-  x.fillStyle='#8D2344';x.font='700 22px "Cormorant Garamond",serif';x.fillText('Terms & Conditions (Valid for 3 Days)',60,wy);
-  wy+=30;x.fillStyle='#4A3A3C';x.font='400 17px Jost,sans-serif';
-  TERMS.forEach((t,i)=>{
-    const line=(i+1)+'. '+t;
-    const maxW=W-140;
-    if(x.measureText(line).width>maxW){
-      const wordsArr=line.split(' ');let l1='',l2='';
-      for(const w of wordsArr){if(x.measureText(l1+' '+w).width<=maxW)l1+=(l1?' ':'')+w;else l2+=(l2?' ':'')+w;}
-      x.fillText(l1,68,wy);wy+=24;x.fillText('   '+l2,68,wy);wy+=26;
-    }else{x.fillText(line,68,wy);wy+=26;}
-  });
-
-  const fy = H-115;
-  // Real handwritten Bharat signature image (transparent PNG), slightly softened for a natural pen-ink look.
-  if(window.bharatSignatureImage && window.bharatSignatureImage.complete && window.bharatSignatureImage.naturalWidth) {
-    x.drawImage(window.bharatSignatureImage,W-390,fy-112,310,99);
-  }
-  x.fillStyle='#F8E4E0';x.fillRect(60,fy,W-120,62);x.strokeStyle='#C9A46A';x.strokeRect(60,fy,W-120,62);
-  x.fillStyle='#8D2344';x.font='700 20px Jost,sans-serif';
-  x.fillText('Verification Code: '+(q.code||'PENDING'),80,fy+38);
-  x.textAlign='right';x.fillStyle='#4A3A3C';x.font='500 18px Jost,sans-serif';
-  x.fillText('9780402929 · Clean Water. Healthy Life.',W-80,fy+38);
-  return cv;
-}
-
-function canvasToPdfBlob(cv){
-  const jpg=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]);
-  const w=595.28,h=+(w*cv.height/cv.width).toFixed(2);
-  const parts=[],off=[];let pos=0;
-  const push=s=>{parts.push(s);pos+=s.length;};
-  const obj=(i,s)=>{off[i]=pos;push(i+' 0 obj\n'+s+'\nendobj\n');};
-  push('%PDF-1.4\n');
-  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
-  obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
-  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
-  off[4]=pos;
-  push(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);
-  push(jpg);push('\nendstream\nendobj\n');
-  const cs=`q ${w} 0 0 ${h} 0 0 cm /I Do Q`;
-  obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
-  const xr=pos;
-  push('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join(''));
-  push(`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
-  return new Blob([Uint8Array.from(parts.join(''),c=>c.charCodeAt(0))],{type:'application/pdf'});
-}
-  async function issueAndExport(mode, existing){
-  const q = existing ? {...existing} : {...cur, rows:cur.rows.map(r=>({...r})), greetings:getGreetings()};
-  if(!existing){
-    q.no=String(q.no||'').trim();
-    q.date=String(q.date||'').trim();
-    if(!q.no) return toast('Enter quotation number');
-    if(!/^\d{2}\/\d{2}\/\d{4}$/.test(q.date)) return toast('Date DD/MM/YYYY format mein likhein');
-    const [dd,mm,yyyy]=q.date.split('/').map(Number), dt=new Date(yyyy,mm-1,dd);
+}    const [dd,mm,yyyy]=q.date.split('/').map(Number), dt=new Date(yyyy,mm-1,dd);
     if(dt.getFullYear()!==yyyy||dt.getMonth()!==mm-1||dt.getDate()!==dd) return toast('Valid quotation date enter karein');
     if(Q().some(x=>String(x.no).toLowerCase()===q.no.toLowerCase())) return toast('Quotation number already used');
     if(!q.name.trim()) return toast('Enter customer name');
@@ -473,7 +294,7 @@ function renderMore(){
       <h3>Calculator</h3>
       <div class="calc">
         <div class="scr" id="c-scr">${esc(cExpr||'0')}</div>
-        ${['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(k=>`<button onclick="calcKey('${k}')" ${k==='0'?'style="grid-column:span 2"':''}>${k}</button>`).join('')}
+        ${['C','⌫','%','÷','×','4','5','6','−','1','2','3','+','0','.','='].map(k=>`<button onclick="calcKey('${k}')" ${k==='0'?'style="grid-column:span 2"':''}>${k}</button>`).join('')}
       </div>
     </div>
     <div class="box">
@@ -553,4 +374,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-</html>
+</html>${['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(k=>`<button onclick="calcKey('${k}')" ${k==='0'?'style="grid-column:span 2"':''}>${k}</button>`).join('')}
